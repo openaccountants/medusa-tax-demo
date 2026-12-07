@@ -2,7 +2,7 @@
 
 Demonstrates destination-rate comparisons on Medusa-shaped carts using OpenAccountants sample rates, with an optional live MCP connection.
 
-Default runs use bundled sample responses. Their rates, verdicts and reviewer labels are illustrative fixtures, not evidence that an accountant reviewed the demo or a live skill. For live use, check the fetched skill's review status, reviewer, version and review date against the [review method](https://www.openaccountants.com/review-method). A jurisdiction lead's name alone does not establish review. Have a qualified professional review outputs before filing or acting on them.
+Default runs use bundled sample responses. Their rates and verdicts are illustrative fixtures, and mock runs label outputs as a bundled sample fixture rather than live accountant sign-off. For live use, check the fetched skill's review status, reviewer, version and review date against the [review method](https://www.openaccountants.com/review-method). A jurisdiction lead's name alone does not establish review. Have a qualified professional review outputs before filing or acting on them.
 
 ```
 Medusa cart (items + shipping address)
@@ -35,7 +35,7 @@ Four carts priced by Medusa's flat region rate vs OpenAccountants:
 | **Chicago, IL** | 6.25% | **10.25%** | ⚠️ under-charging local tax |
 | Portland, OR | 6.00% | **0.00%** | ⚠️ over-charging (no sales tax) |
 | Austin, TX | 8.25% | 8.25% | ✅ correct |
-| **Los Angeles, CA** | 7.25% | **9.50%** | ⚠️ under-charging local tax |
+| **Los Angeles, CA** | 7.25% | **10.25%** | ⚠️ under-charging local tax |
 
 **The money shot:** the Chicago cart. The combined rate is **10.25%** (Illinois + Cook County + Chicago + RTA), but a single flat "US region" rate only carries 6.25% — so the store **under-collects local tax it's still liable to remit.** And Portland shows the opposite error: Oregon has no sales tax at all, so the flat rate **over-charges the customer.** Destination-correct rates fix both.
 
@@ -71,4 +71,8 @@ To wire it into a real Medusa store, this becomes a Tax Module Provider whose
 ## Honest notes
 
 - `tax_provider.py` does **rate lookup + nexus signal**, not product taxability, exemptions, or marketplace-facilitator rules. Production leans on the full OA skill + an agent step; professional review must be established for the specific skill version and your facts.
-- Rates (Chicago 10.25%, LA 9.5%, Austin 8.25%, OR 0%) are real combined figures; the bundled reviewer label is illustrative. Inspect the actual `get_skill` response and its review record in live mode.
+- Rates (Chicago 10.25%, Los Angeles city 10.25%, Austin 8.25%, OR 0%) are real combined figures; mock mode carries no accountant sign-off. Inspect the actual `get_skill` response and its approval metadata in live mode.
+
+The Los Angeles sample uses the **City of Los Angeles** rate of 10.25% in the [CDTFA city and county table effective 1 October 2026](https://cdtfa.ca.gov/taxes-and-fees/rates.aspx). It is not a rate for every destination in Los Angeles County. Confirm the address and transaction date before using a rate for another sale.
+
+Run the offline checks with `python -m unittest discover -s tests -v`.
