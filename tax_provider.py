@@ -8,7 +8,7 @@ where the seller has no nexus.
 
 DELIBERATE SCOPE: rate lookup + nexus signal, not product taxability, exemptions,
 or marketplace-facilitator rules. Production leans on the full OA skill + an agent
-step; the named-CPA sign-off makes it relianceable.
+step; inspect the live skill's approval metadata before relying on outputs.
 """
 
 from __future__ import annotations
@@ -34,7 +34,8 @@ def rate_for(cart: dict, oa_skill: dict) -> dict:
 
 def check(cart: dict, oa_skill: dict) -> dict:
     base = {"oa_skill": oa_skill.get("slug"), "oa_skill_name": oa_skill.get("name"),
-            "tier": oa_skill.get("tier"), "verifier": oa_skill.get("verifier")}
+            "tier": oa_skill.get("tier"), "verifier": oa_skill.get("verifier"),
+            "approval": oa_skill.get("approval")}
     r = rate_for(cart, oa_skill)
     oa_rate = r["oa_rate"]
     medusa = cart["medusa_region_rate"]

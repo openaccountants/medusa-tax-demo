@@ -9,7 +9,7 @@ The flow:
 
 This is OpenAccountants acting as a Medusa tax provider: it returns the
 destination-correct rate where Medusa's flat region rate can't. Set OA_MCP_TOKEN
-to use the live verified rates.
+for live MCP rates.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import sys
 
 import medusa_client
 import tax_provider
-from oa_client import OAClient
+from oa_client import OAClient, format_trust
 
 STATUS = {"ok": "✅", "warn": "⚠️ "}
 
@@ -34,7 +34,7 @@ def run(source: str, oa: OAClient) -> None:
         c = medusa_client.normalize(cart)
         print(f"\n🛒  cart {c['id']} → {c['city']}, {c['state']} · {c['currency']} {c['subtotal']:,.0f}")
         v = tax_provider.check(c, skill)
-        trust = f"tier {v.get('tier')}" + (f", signed off by {v['verifier']}" if v.get("verifier") else "")
+        trust = format_trust(v, live=oa.live)
         print(f"    OpenAccountants → {v.get('oa_skill_name') or 'sales-tax rates'}  ({trust})")
         print(f"    Medusa flat: {v['medusa_rate']:.2%} ({c['currency']} {v['medusa_tax']:,.2f})   ·   "
               f"OpenAccountants: {v['oa_rate']:.2%} ({c['currency']} {v['oa_tax']:,.2f})")
@@ -44,7 +44,7 @@ def run(source: str, oa: OAClient) -> None:
 
 def main(argv: list[str]) -> int:
     oa = OAClient()
-    mode = "LIVE" if oa.live else "MOCK (set OA_MCP_TOKEN to use the live verified rates)"
+    mode = "LIVE" if oa.live else "MOCK (bundled sample fixture; set OA_MCP_TOKEN for live MCP rules)"
     print(f"Medusa → OpenAccountants · tax-provider demo  [{mode}]")
     here = os.path.dirname(os.path.abspath(__file__))
     source = argv[1] if len(argv) > 1 else os.path.join(here, "samples", "carts.json")
